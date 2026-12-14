@@ -1,0 +1,35 @@
+import java.time.LocalDate;
+
+public abstract class Entry {
+    private final LocalDate date;
+    private final int amount;
+    private final String category;
+    private final String memo;
+
+    public Entry(LocalDate date, int amount, String category, String memo) {
+        this.date = date;
+        this.amount = amount;
+        this.category = category;
+        this.memo = memo;
+    }
+
+    public LocalDate getDate() {
+        return this.date;
+    }
+
+    public int getAmount() {
+        return this.amount;
+    }
+
+    public String getCategory() {
+        return this.category;
+    }
+
+    public String getMemo() {
+        return this.memo;
+    }
+
+    public abstract String getTypeLabel();
+
+    public abstract int getSignedAmount();
+}
