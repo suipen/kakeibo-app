@@ -32,4 +32,9 @@ public abstract class Entry {
     public abstract String getTypeLabel();
 
     public abstract int getSignedAmount();
+
+    @Override
+    public String toString() {
+        return getDate() + " " + getTypeLabel() + " " + getCategory() + " " + getSignedAmount() + "円 " + getMemo();
+    }
 }
