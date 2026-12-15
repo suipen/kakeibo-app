@@ -14,7 +14,7 @@ public class ConsoleUI {
                     String memo = IO.readln("メモ > ");
                     Income income = new Income(amount, category, memo);
                     ledger.addEntry(income);
-                    IO.println("登録しました : " + income);
+                    IO.println("登録しました：" + income);
                 }
                 case 2 -> {
                     String category = selectCategory(Expense.CATEGORIES);
@@ -22,7 +22,7 @@ public class ConsoleUI {
                     String memo = IO.readln("メモ > ");
                     Expense expense = new Expense(amount, category, memo);
                     ledger.addEntry(expense);
-                    IO.println("登録しました : " + expense);
+                    IO.println("登録しました：" + expense);
                 }
                 case 3 -> {
                     IO.println("未実装です");
