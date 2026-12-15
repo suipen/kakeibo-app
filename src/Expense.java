@@ -8,10 +8,6 @@ public class Expense extends Entry {
         super(date, amount, category, memo);
     }
 
-    public Expense(int amount, String category, String memo) {
-        this(LocalDate.now(), amount, category, memo);
-    }
-
     @Override
     public String getTypeLabel() {
         return "支出";

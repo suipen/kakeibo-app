@@ -1,6 +1,9 @@
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 public abstract class Entry {
+    public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+
     private final LocalDate date;
     private final int amount;
     private final String category;
@@ -35,6 +38,7 @@ public abstract class Entry {
 
     @Override
     public String toString() {
-        return getDate() + " " + getTypeLabel() + " " + getCategory() + " " + getSignedAmount() + "円 " + getMemo();
+        return getDate().format(DATE_FORMAT) + " " + getTypeLabel() + " " + getCategory() + " " + getSignedAmount()
+                + "円 " + getMemo();
     }
 }

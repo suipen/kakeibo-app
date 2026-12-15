@@ -8,10 +8,6 @@ public class Income extends Entry {
         super(date, amount, category, memo);
     }
 
-    public Income(int amount, String category, String memo) {
-        this(LocalDate.now(), amount, category, memo);
-    }
-
     @Override
     public String getTypeLabel() {
         return "収入";
