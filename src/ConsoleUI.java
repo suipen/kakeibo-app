@@ -1,4 +1,6 @@
 public class ConsoleUI {
+    private final Ledger ledger = new Ledger();
+
     public void run() {
         IO.println("==== 家計簿アプリ ====");
         int menuNum = 0;
@@ -7,10 +9,20 @@ public class ConsoleUI {
             menuNum = Integer.parseInt(IO.readln("メニュー > "));
             switch (menuNum) {
                 case 1 -> {
-                    IO.println("未実装です");
+                    String category = selectCategory(Income.CATEGORIES);
+                    int amount = Integer.parseInt(IO.readln("金額 > "));
+                    String memo = IO.readln("メモ > ");
+                    Income income = new Income(amount, category, memo);
+                    ledger.addEntry(income);
+                    IO.println("登録しました : " + income);
                 }
                 case 2 -> {
-                    IO.println("未実装です");
+                    String category = selectCategory(Expense.CATEGORIES);
+                    int amount = Integer.parseInt(IO.readln("金額 > "));
+                    String memo = IO.readln("メモ > ");
+                    Expense expense = new Expense(amount, category, memo);
+                    ledger.addEntry(expense);
+                    IO.println("登録しました : " + expense);
                 }
                 case 3 -> {
                     IO.println("未実装です");
@@ -37,5 +49,17 @@ public class ConsoleUI {
                 1. 収入を登録  2. 支出を登録  3. 一覧
                 4. 月別集計    5. カテゴリ別集計  6. 予算
                 0. 終了""");
+    }
+
+    private String selectCategory(String[] categories) {
+        for (int i = 0; i < categories.length; i++) {
+            IO.print((i + 1) + ". " + categories[i]);
+            if (i < categories.length - 1) {
+                IO.print(" ");
+            } else {
+                IO.println();
+            }
+        }
+        return categories[Integer.parseInt(IO.readln("カテゴリ > ")) - 1];
     }
 }
