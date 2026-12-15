@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+
 public class ConsoleUI {
     private final Ledger ledger = new Ledger();
 
@@ -25,7 +27,15 @@ public class ConsoleUI {
                     IO.println("登録しました：" + expense);
                 }
                 case 3 -> {
-                    IO.println("未実装です");
+                    ArrayList<Entry> entries = ledger.getEntries();
+                    if (entries.isEmpty()) {
+                        IO.println("登録されたデータがありません");
+                    } else {
+                        for (int i = 0; i < entries.size(); i++) {
+                            IO.println((i + 1) + ". " + entries.get(i));
+                        }
+                        IO.println("----\n残高：" + ledger.getBalance() + "円");
+                    }
                 }
                 case 4 -> {
                     IO.println("未実装です");
