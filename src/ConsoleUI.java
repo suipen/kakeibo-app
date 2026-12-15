@@ -1,4 +1,4 @@
-import java.util.ArrayList;
+import java.util.List;
 
 public class ConsoleUI {
     private final Ledger ledger = new Ledger();
@@ -27,7 +27,7 @@ public class ConsoleUI {
                     IO.println("登録しました：" + expense);
                 }
                 case 3 -> {
-                    ArrayList<Entry> entries = ledger.getEntries();
+                    List<Entry> entries = ledger.getEntries();
                     if (entries.isEmpty()) {
                         IO.println("登録されたデータがありません");
                     } else {
@@ -61,15 +61,15 @@ public class ConsoleUI {
                 0. 終了""");
     }
 
-    private String selectCategory(String[] categories) {
-        for (int i = 0; i < categories.length; i++) {
-            IO.print((i + 1) + ". " + categories[i]);
-            if (i < categories.length - 1) {
+    private String selectCategory(List<String> categories) {
+        for (int i = 0; i < categories.size(); i++) {
+            IO.print((i + 1) + ". " + categories.get(i));
+            if (i < categories.size() - 1) {
                 IO.print(" ");
             } else {
                 IO.println();
             }
         }
-        return categories[Integer.parseInt(IO.readln("カテゴリ > ")) - 1];
+        return categories.get(Integer.parseInt(IO.readln("カテゴリ > ")) - 1);
     }
 }

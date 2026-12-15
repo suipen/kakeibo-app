@@ -1,13 +1,14 @@
 import java.util.ArrayList;
+import java.util.List;
 
 public class Ledger {
-    private ArrayList<Entry> entries = new ArrayList<>();
+    private final List<Entry> entries = new ArrayList<>();
 
     public void addEntry(Entry entry) {
         entries.add(entry);
     }
 
-    public ArrayList<Entry> getEntries() {
+    public List<Entry> getEntries() {
         return new ArrayList<>(this.entries);
     }
 
