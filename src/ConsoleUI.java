@@ -37,7 +37,8 @@ public class ConsoleUI {
                         for (int i = 0; i < entries.size(); i++) {
                             IO.println((i + 1) + ". " + entries.get(i));
                         }
-                        IO.println("----\n残高：" + ledger.getBalance() + "円");
+                        IO.println("----");
+                        IO.println(String.format("残高：%,d円", ledger.getBalance()));
                     }
                 }
                 case 4 -> {

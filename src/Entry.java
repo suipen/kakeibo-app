@@ -38,7 +38,7 @@ public abstract class Entry {
 
     @Override
     public String toString() {
-        return getDate().format(DATE_FORMAT) + " " + getTypeLabel() + " " + getCategory() + " " + getSignedAmount()
-                + "円 " + getMemo();
+        return String.format("%s %s %s %,d円 %s", getDate().format(DATE_FORMAT), getTypeLabel(), getCategory(),
+                getSignedAmount(), getMemo());
     }
 }
