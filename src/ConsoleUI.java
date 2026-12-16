@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.List;
 
 public class ConsoleUI {
@@ -12,17 +13,19 @@ public class ConsoleUI {
             switch (menuNum) {
                 case 1 -> {
                     String category = selectCategory(Income.CATEGORIES);
+                    LocalDate date = inputDate();
                     int amount = Integer.parseInt(IO.readln("金額 > "));
                     String memo = IO.readln("メモ > ");
-                    Income income = new Income(amount, category, memo);
+                    Income income = new Income(date, amount, category, memo);
                     ledger.addEntry(income);
                     IO.println("登録しました：" + income);
                 }
                 case 2 -> {
                     String category = selectCategory(Expense.CATEGORIES);
+                    LocalDate date = inputDate();
                     int amount = Integer.parseInt(IO.readln("金額 > "));
                     String memo = IO.readln("メモ > ");
-                    Expense expense = new Expense(amount, category, memo);
+                    Expense expense = new Expense(date, amount, category, memo);
                     ledger.addEntry(expense);
                     IO.println("登録しました：" + expense);
                 }
@@ -34,7 +37,8 @@ public class ConsoleUI {
                         for (int i = 0; i < entries.size(); i++) {
                             IO.println((i + 1) + ". " + entries.get(i));
                         }
-                        IO.println("----\n残高：" + ledger.getBalance() + "円");
+                        IO.println("----");
+                        IO.println(String.format("残高：%,d円", ledger.getBalance()));
                     }
                 }
                 case 4 -> {
@@ -71,5 +75,16 @@ public class ConsoleUI {
             }
         }
         return categories.get(Integer.parseInt(IO.readln("カテゴリ > ")) - 1);
+    }
+
+    private LocalDate inputDate() {
+        String dateStr = IO.readln("日付（yyyy/MM/dd、空なら今日） > ");
+        LocalDate date;
+        if (dateStr == null || dateStr.isBlank()) {
+            date = LocalDate.now();
+        } else {
+            date = LocalDate.parse(dateStr, Entry.DATE_FORMAT);
+        }
+        return date;
     }
 }
