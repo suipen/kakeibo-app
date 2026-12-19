@@ -4,6 +4,8 @@ import java.util.List;
 public class ConsoleUI {
     private final Ledger ledger = new Ledger();
 
+    private static final String DUPLICATE_CONFIRM_MSG = "既に同じ内容が登録されています。登録しますか（y / n）？";
+
     public void run() {
         IO.println("==== 家計簿アプリ ====");
         int menuNum = 0;
@@ -17,6 +19,11 @@ public class ConsoleUI {
                     int amount = InputHelper.readInt("金額 > ", 1, Integer.MAX_VALUE);
                     String memo = IO.readln("メモ > ");
                     Income income = new Income(date, amount, category, memo);
+                    if (ledger.getEntries().contains(income)) {
+                        if (!InputHelper.confirm(DUPLICATE_CONFIRM_MSG)) {
+                            break;
+                        }
+                    }
                     ledger.addEntry(income);
                     IO.println("登録しました：" + income);
                 }
@@ -26,6 +33,11 @@ public class ConsoleUI {
                     int amount = InputHelper.readInt("金額 > ", 1, Integer.MAX_VALUE);
                     String memo = IO.readln("メモ > ");
                     Expense expense = new Expense(date, amount, category, memo);
+                    if (ledger.getEntries().contains(expense)) {
+                        if (!InputHelper.confirm(DUPLICATE_CONFIRM_MSG)) {
+                            break;
+                        }
+                    }
                     ledger.addEntry(expense);
                     IO.println("登録しました：" + expense);
                 }

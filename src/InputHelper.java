@@ -53,4 +53,17 @@ public class InputHelper {
             }
         }
     }
+
+    public static boolean confirm(String prompt) {
+        while (true) {
+            String answer = IO.readln(prompt);
+            if (answer.equals("y")) {
+                return true;
+            } else if (answer.equals("n")) {
+                return false;
+            } else {
+                IO.println("y または n を入力してください");
+            }
+        }
+    }
 }

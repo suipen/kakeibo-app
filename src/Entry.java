@@ -1,6 +1,7 @@
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
+import java.util.Objects;
 
 public abstract class Entry {
     public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("uuuu/MM/dd")
@@ -42,5 +43,30 @@ public abstract class Entry {
     public String toString() {
         return String.format("%s %s %s %,d円 %s", getDate().format(DATE_FORMAT), getTypeLabel(), getCategory(),
                 getSignedAmount(), getMemo());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+
+        if (!(o instanceof Entry)) {
+            return false;
+        }
+
+        Entry e = (Entry) o;
+
+        if (!this.date.equals(e.getDate()) || this.amount != e.getAmount() || !this.category.equals(e.getCategory())
+                || !this.memo.equals(e.getMemo()) || !this.getTypeLabel().equals(e.getTypeLabel())) {
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.date, this.amount, this.category, this.memo, this.getTypeLabel());
     }
 }
