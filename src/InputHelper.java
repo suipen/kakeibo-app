@@ -1,3 +1,6 @@
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 public class InputHelper {
     public static int parseInt(String strNum) throws InvalidInputException {
         try {
@@ -24,5 +27,30 @@ public class InputHelper {
 
     public static int readInt(String prompt) {
         return readInt(prompt, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    public static LocalDate parseDate(String strDate) throws InvalidInputException {
+        LocalDate date;
+        if (strDate == null || strDate.isBlank()) {
+            date = LocalDate.now();
+        } else {
+            try {
+                date = LocalDate.parse(strDate, Entry.DATE_FORMAT);
+            } catch (DateTimeParseException e) {
+                throw new InvalidInputException("yyyy/MM/dd 形式の日付を入力してください");
+            }
+        }
+        return date;
+    }
+
+    public static LocalDate readDate(String prompt) {
+        while (true) {
+            String strDate = IO.readln(prompt);
+            try {
+                return parseDate(strDate);
+            } catch (InvalidInputException e) {
+                IO.println(e.getMessage());
+            }
+        }
     }
 }
