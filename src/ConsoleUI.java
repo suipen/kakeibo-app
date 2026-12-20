@@ -1,9 +1,13 @@
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 public class ConsoleUI {
     private final Ledger ledger = new Ledger();
 
+    private static final String NO_DATA_MSG = "登録されたデータがありません";
     private static final String DUPLICATE_CONFIRM_MSG = "既に同じ内容が登録されています。登録しますか（y / n）？";
 
     public void run() {
@@ -22,7 +26,7 @@ public class ConsoleUI {
                 case 3 -> {
                     List<Entry> entries = ledger.getEntries();
                     if (entries.isEmpty()) {
-                        IO.println("登録されたデータがありません");
+                        IO.println(NO_DATA_MSG);
                     } else {
                         for (int i = 0; i < entries.size(); i++) {
                             IO.println((i + 1) + ". " + entries.get(i));
@@ -35,7 +39,7 @@ public class ConsoleUI {
                     IO.println("未実装です");
                 }
                 case 5 -> {
-                    IO.println("未実装です");
+                    displaySummary(new CategorySummary());
                 }
                 case 6 -> {
                     IO.println("未実装です");
@@ -81,5 +85,19 @@ public class ConsoleUI {
         }
         int selectedNum = InputHelper.readInt("カテゴリ > ", 1, categories.size());
         return categories.get(selectedNum - 1);
+    }
+
+    private void displaySummary(CategorySummary summary) {
+        List<Entry> entries = ledger.getEntries();
+        Map<String, Integer> summaryMap = summary.summarize(entries);
+        if (summaryMap.isEmpty()) {
+            IO.println(NO_DATA_MSG);
+        } else {
+            IO.println(summary.getTitle());
+            Set<String> sortedKeys = new TreeSet<>(summaryMap.keySet());
+            for (String key : sortedKeys) {
+                IO.println(key + "：" + String.format("%,d円", summaryMap.get(key)));
+            }
+        }
     }
 }
