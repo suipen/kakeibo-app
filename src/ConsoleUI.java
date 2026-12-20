@@ -39,7 +39,7 @@ public class ConsoleUI {
                     displaySummary(new MonthlySummary());
                 }
                 case 5 -> {
-                    IO.println("未実装です");
+                    displaySummary(new CategorySummary());
                 }
                 case 6 -> {
                     IO.println("未実装です");
@@ -89,11 +89,11 @@ public class ConsoleUI {
 
     private void displaySummary(Summary summary) {
         List<Entry> entries = ledger.getEntries();
-        if (entries.isEmpty()) {
+        Map<String, Integer> summaryMap = summary.summarize(entries);
+        if (summaryMap.isEmpty()) {
             IO.println(NO_DATA_MSG);
         } else {
             IO.println(summary.getTitle());
-            Map<String, Integer> summaryMap = summary.summarize(entries);
             Set<String> sortedKeys = new TreeSet<>(summaryMap.keySet());
             for (String key : sortedKeys) {
                 IO.println(key + "：" + String.format("%,d円", summaryMap.get(key)));
