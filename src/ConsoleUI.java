@@ -36,7 +36,7 @@ public class ConsoleUI {
                     }
                 }
                 case 4 -> {
-                    IO.println("未実装です");
+                    displaySummary(new MonthlySummary());
                 }
                 case 5 -> {
                     displaySummary(new CategorySummary());
@@ -87,7 +87,7 @@ public class ConsoleUI {
         return categories.get(selectedNum - 1);
     }
 
-    private void displaySummary(CategorySummary summary) {
+    private void displaySummary(Summary summary) {
         List<Entry> entries = ledger.getEntries();
         Map<String, Integer> summaryMap = summary.summarize(entries);
         if (summaryMap.isEmpty()) {

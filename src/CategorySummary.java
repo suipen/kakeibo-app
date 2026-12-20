@@ -2,11 +2,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CategorySummary {
+public class CategorySummary implements Summary {
+    @Override
     public String getTitle() {
         return "==== カテゴリ別の支出 ====";
     }
 
+    @Override
     public Map<String, Integer> summarize(List<Entry> entries) {
         Map<String, Integer> categorySummaries = new HashMap<>();
         for (Entry entry : entries) {
