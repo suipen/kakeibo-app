@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -6,6 +7,7 @@ import java.util.TreeSet;
 
 public class ConsoleUI {
     private final Ledger ledger = new Ledger();
+    private final Budget budget = new Budget();
 
     private static final String NO_DATA_MSG = "登録されたデータがありません";
     private static final String DUPLICATE_CONFIRM_MSG = "既に同じ内容が登録されています。登録しますか（y / n）？";
@@ -42,7 +44,12 @@ public class ConsoleUI {
                     displaySummary(new CategorySummary());
                 }
                 case 6 -> {
-                    IO.println("未実装です");
+                    IO.println(BudgetChecker.getBudgetSummary(budget, ledger, YearMonth.now()));
+                    if (!InputHelper.confirm("予算を変更しますか（y / n）？")) {
+                        break;
+                    }
+                    budget.setMonthlyLimit(InputHelper.readInt("新しい予算（0 で未設定に戻す） > ", 0, Integer.MAX_VALUE));
+                    IO.println(String.format("予算を %,d円 にしました", budget.getMonthlyLimit()));
                 }
                 case 0 -> {
                     IO.println("終了します");
@@ -72,6 +79,9 @@ public class ConsoleUI {
         }
         ledger.addEntry(entry);
         IO.println("登録しました：" + entry);
+        if (!isIncome) {
+            IO.println(BudgetChecker.getBudgetSummary(budget, ledger, YearMonth.from(date)));
+        }
     }
 
     private String selectCategory(List<String> categories) {
