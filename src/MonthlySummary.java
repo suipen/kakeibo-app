@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public class MonthlySummary implements Summary {
-    private static final DateTimeFormatter YEAR_MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM");
+    public static final DateTimeFormatter YEAR_MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM");
 
     @Override
     public String getTitle() {
