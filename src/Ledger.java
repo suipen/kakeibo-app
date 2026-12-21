@@ -1,3 +1,4 @@
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,5 +19,16 @@ public class Ledger {
             balance += entry.getSignedAmount();
         }
         return balance;
+    }
+
+    public int getExpenseTotal(YearMonth target) {
+        int expenseTotal = 0;
+        for (Entry entry : this.entries) {
+            if (!(entry instanceof Expense) || !YearMonth.from(entry.getDate()).equals(target)) {
+                continue;
+            }
+            expenseTotal += entry.getAmount();
+        }
+        return expenseTotal;
     }
 }
