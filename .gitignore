@@ -1,3 +1,4 @@
 *.class
 out/
+# 家計簿データ（個人情報を含むので Git 管理しない）
 kakeibo-data.csv
