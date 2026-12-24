@@ -1,3 +1,5 @@
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
@@ -6,16 +8,26 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public class ConsoleUI {
-    private final Ledger ledger = new Ledger();
-    private final Budget budget = new Budget();
-
     private static final String NO_DATA_MSG = "登録されたデータがありません";
     private static final String DUPLICATE_CONFIRM_MSG = "既に同じ内容が登録されています。登録しますか（y / n）？";
+    private static final String FILENAME = "kakeibo-data.csv";
+
+    private final Ledger ledger = new Ledger();
+    private final Budget budget = new Budget();
+    private final CsvStorage csvStorage = new CsvStorage(FILENAME);
 
     public void run() {
         IO.println("==== 家計簿アプリ ====");
         int menuNum = 0;
-        do {
+        boolean isEnd = false;
+
+        if (!loadData()) {
+            if (InputHelper.confirm("保存すると、元のファイルの内容は上書きされます。\nファイルを修正するため、保存せずに終了しますか（y / n）？")) {
+                isEnd = true;
+            }
+        }
+
+        while (!isEnd) {
             displayMenu();
             menuNum = InputHelper.readInt("メニュー > ", 0, 6);
             switch (menuNum) {
@@ -52,10 +64,39 @@ public class ConsoleUI {
                     IO.println(String.format("予算を %,d円 にしました", budget.getMonthlyLimit()));
                 }
                 case 0 -> {
-                    IO.println("終了します");
+                    try {
+                        csvStorage.save(ledger, budget);
+                        IO.println("保存しました");
+                        isEnd = true;
+                    } catch (IOException e) {
+                        if (InputHelper.confirm("ファイルの保存に失敗しました。保存せずに終了しますか（y / n）？")) {
+                            isEnd = true;
+                        }
+                    }
                 }
             }
-        } while (menuNum != 0);
+        }
+    }
+
+    /**
+     *
+     * @return 問題なく読み込めた、または初回起動なら true
+     */
+    private boolean loadData() {
+        try {
+            LoadResult result = csvStorage.read(ledger, budget);
+            IO.println(result.loadedCount() + " 件読み込みました");
+            if (result.skippedCount() > 0) {
+                IO.println(result.skippedCount() + " 行は読み込めなかったので飛ばしました");
+                return false;
+            }
+        } catch (FileNotFoundException e) {
+            IO.println("保存データがありません。新しく始めます");
+        } catch (IOException e) {
+            IO.println("読み込みに失敗しました");
+            return false;
+        }
+        return true;
     }
 
     private void displayMenu() {
@@ -63,7 +104,7 @@ public class ConsoleUI {
 
                 1. 収入を登録  2. 支出を登録  3. 一覧
                 4. 月別集計    5. カテゴリ別集計  6. 予算
-                0. 終了""");
+                0. 保存して終了""");
     }
 
     private void registerEntry(boolean isIncome) {
@@ -71,6 +112,9 @@ public class ConsoleUI {
         LocalDate date = InputHelper.readDate("日付（yyyy/MM/dd、空なら今日） > ");
         int amount = InputHelper.readInt("金額 > ", 1, Integer.MAX_VALUE);
         String memo = IO.readln("メモ > ");
+        if (memo != null) {
+            memo = memo.replace(",", "、"); // ","で入力されるとCSVが壊れるので"、"に置換する
+        }
         Entry entry = isIncome ? new Income(date, amount, category, memo) : new Expense(date, amount, category, memo);
         if (ledger.getEntries().contains(entry)) {
             if (!InputHelper.confirm(DUPLICATE_CONFIRM_MSG)) {
