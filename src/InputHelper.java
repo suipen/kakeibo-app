@@ -10,15 +10,19 @@ public class InputHelper {
         }
     }
 
+    public static int parseInt(String strNum, int min, int max) throws InvalidInputException {
+        int num = parseInt(strNum);
+        if (num < min || num > max) {
+            throw new InvalidInputException(min + "以上" + max + "以下の数字を入力してください");
+        }
+        return num;
+    }
+
     public static int readInt(String prompt, int min, int max) {
         while (true) {
             String strNum = IO.readln(prompt);
             try {
-                int num = parseInt(strNum);
-                if (num < min || num > max) {
-                    throw new InvalidInputException(min + "以上" + max + "以下の数字を入力してください");
-                }
-                return num;
+                return parseInt(strNum, min, max);
             } catch (InvalidInputException e) {
                 IO.println(e.getMessage());
             }

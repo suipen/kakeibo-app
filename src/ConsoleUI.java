@@ -1,3 +1,4 @@
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -7,17 +8,25 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public class ConsoleUI {
-    private final Ledger ledger = new Ledger();
-    private final Budget budget = new Budget();
-
     private static final String NO_DATA_MSG = "登録されたデータがありません";
     private static final String DUPLICATE_CONFIRM_MSG = "既に同じ内容が登録されています。登録しますか（y / n）？";
     private static final String FILENAME = "kakeibo-data.csv";
+
+    private final Ledger ledger = new Ledger();
+    private final Budget budget = new Budget();
+    private final CsvStorage csvStorage = new CsvStorage(FILENAME);
 
     public void run() {
         IO.println("==== 家計簿アプリ ====");
         int menuNum = 0;
         boolean isEnd = false;
+
+        if (!loadData()) {
+            if (InputHelper.confirm("保存すると、元のファイルの内容は上書きされます。\nファイルを修正するため、保存せずに終了しますか（y / n）？")) {
+                isEnd = true;
+            }
+        }
+
         while (!isEnd) {
             displayMenu();
             menuNum = InputHelper.readInt("メニュー > ", 0, 6);
@@ -55,7 +64,6 @@ public class ConsoleUI {
                     IO.println(String.format("予算を %,d円 にしました", budget.getMonthlyLimit()));
                 }
                 case 0 -> {
-                    CsvStorage csvStorage = new CsvStorage(FILENAME);
                     try {
                         csvStorage.save(ledger, budget);
                         IO.println("保存しました");
@@ -68,6 +76,27 @@ public class ConsoleUI {
                 }
             }
         }
+    }
+
+    /**
+     *
+     * @return 問題なく読み込めた、または初回起動なら true
+     */
+    private boolean loadData() {
+        try {
+            LoadResult result = csvStorage.read(ledger, budget);
+            IO.println(result.loadedCount() + " 件読み込みました");
+            if (result.skippedCount() > 0) {
+                IO.println(result.skippedCount() + " 行は読み込めなかったので飛ばしました");
+                return false;
+            }
+        } catch (FileNotFoundException e) {
+            IO.println("保存データがありません。新しく始めます");
+        } catch (IOException e) {
+            IO.println("読み込みに失敗しました");
+            return false;
+        }
+        return true;
     }
 
     private void displayMenu() {
