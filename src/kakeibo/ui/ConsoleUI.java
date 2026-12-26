@@ -135,10 +135,11 @@ public class ConsoleUI {
 
     /**
      * 保存データを読み込み、結果を表示する。
-     * 
+     *
      * @return 問題なく読み込めた、または初回起動なら true
      */
     private boolean loadData() {
+        IO.readln("DEBUG: 読込開始");
         try {
             LoadResult result = csvStorage.read(ledger, budget);
             IO.println(result.loadedCount() + " 件読み込みました");
