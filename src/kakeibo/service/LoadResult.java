@@ -1,3 +1,5 @@
+package kakeibo.service;
+
 /**
  * 読み込みの結果。
  *

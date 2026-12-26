@@ -1,3 +1,5 @@
+package kakeibo.model;
+
 public class Budget {
     private int monthlyLimit;
 

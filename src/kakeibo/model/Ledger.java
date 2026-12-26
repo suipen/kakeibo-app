@@ -1,3 +1,5 @@
+package kakeibo.model;
+
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;

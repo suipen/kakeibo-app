@@ -1,7 +1,11 @@
+package kakeibo.service;
+
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import kakeibo.model.Entry;
 
 public class MonthlySummary implements Summary {
     public static final DateTimeFormatter YEAR_MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM");

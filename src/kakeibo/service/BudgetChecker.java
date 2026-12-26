@@ -1,4 +1,9 @@
+package kakeibo.service;
+
 import java.time.YearMonth;
+
+import kakeibo.model.Budget;
+import kakeibo.model.Ledger;
 
 public class BudgetChecker {
     private static final double BUDGET_WARNING_THRESHOLD = 80.0;

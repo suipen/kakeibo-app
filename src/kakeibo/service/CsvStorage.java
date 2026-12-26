@@ -1,3 +1,5 @@
+package kakeibo.service;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
@@ -7,6 +9,14 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+
+import kakeibo.model.Budget;
+import kakeibo.model.Entry;
+import kakeibo.model.Expense;
+import kakeibo.model.Income;
+import kakeibo.model.Ledger;
+import kakeibo.util.InputParser;
+import kakeibo.util.InvalidInputException;
 
 /**
  * 予算と収支明細をCSV ファイルへの保存と、CSV ファイルからの読み込みを行うストレージクラス。
@@ -99,7 +109,7 @@ public class CsvStorage {
         if (parts.length != 2 || !parts[0].equals("BUDGET")) {
             throw new InvalidInputException("予算の行の形式が正しくありません");
         }
-        return InputHelper.parseInt(parts[1], 0, Integer.MAX_VALUE);
+        return InputParser.parseInt(parts[1], 0, Integer.MAX_VALUE);
     }
 
     private Entry parseEntry(String csvRow) throws InvalidInputException, DateTimeParseException {
@@ -111,7 +121,7 @@ public class CsvStorage {
         }
 
         LocalDate date = LocalDate.parse(parts[1]);
-        int amount = InputHelper.parseInt(parts[2], 1, Integer.MAX_VALUE);
+        int amount = InputParser.parseInt(parts[2], 1, Integer.MAX_VALUE);
         String category = parts[3];
         List<String> categories = isIncome ? Income.CATEGORIES : Expense.CATEGORIES;
         if (!categories.contains(category)) {
