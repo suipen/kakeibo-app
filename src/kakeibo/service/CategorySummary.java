@@ -1,6 +1,11 @@
+package kakeibo.service;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import kakeibo.model.Entry;
+import kakeibo.model.Expense;
 
 public class CategorySummary implements Summary {
     @Override

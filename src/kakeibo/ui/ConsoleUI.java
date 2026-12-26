@@ -1,3 +1,5 @@
+package kakeibo.ui;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -6,6 +8,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+
+import kakeibo.model.Budget;
+import kakeibo.model.Entry;
+import kakeibo.model.Expense;
+import kakeibo.model.Income;
+import kakeibo.model.Ledger;
+import kakeibo.service.BudgetChecker;
+import kakeibo.service.CategorySummary;
+import kakeibo.service.CsvStorage;
+import kakeibo.service.LoadResult;
+import kakeibo.service.MonthlySummary;
+import kakeibo.service.Summary;
+import kakeibo.util.InputParser;
+import kakeibo.util.InvalidInputException;
 
 public class ConsoleUI {
     private static final String NO_DATA_MSG = "登録されたデータがありません";
@@ -22,14 +38,14 @@ public class ConsoleUI {
         boolean isEnd = false;
 
         if (!loadData()) {
-            if (InputHelper.confirm("保存すると、元のファイルの内容は上書きされます。\nファイルを修正するため、保存せずに終了しますか（y / n）？")) {
+            if (confirm("保存すると、元のファイルの内容は上書きされます。\nファイルを修正するため、保存せずに終了しますか（y / n）？")) {
                 isEnd = true;
             }
         }
 
         while (!isEnd) {
             displayMenu();
-            menuNum = InputHelper.readInt("メニュー > ", 0, 6);
+            menuNum = readInt("メニュー > ", 0, 6);
             switch (menuNum) {
                 case 1 -> {
                     registerEntry(true);
@@ -57,10 +73,10 @@ public class ConsoleUI {
                 }
                 case 6 -> {
                     IO.println(BudgetChecker.getBudgetSummary(budget, ledger, YearMonth.now()));
-                    if (!InputHelper.confirm("予算を変更しますか（y / n）？")) {
+                    if (!confirm("予算を変更しますか（y / n）？")) {
                         break;
                     }
-                    budget.setMonthlyLimit(InputHelper.readInt("新しい予算（0 で未設定に戻す） > ", 0, Integer.MAX_VALUE));
+                    budget.setMonthlyLimit(readInt("新しい予算（0 で未設定に戻す） > ", 0, Integer.MAX_VALUE));
                     IO.println(String.format("予算を %,d円 にしました", budget.getMonthlyLimit()));
                 }
                 case 0 -> {
@@ -69,7 +85,7 @@ public class ConsoleUI {
                         IO.println("保存しました");
                         isEnd = true;
                     } catch (IOException e) {
-                        if (InputHelper.confirm("ファイルの保存に失敗しました。保存せずに終了しますか（y / n）？")) {
+                        if (confirm("ファイルの保存に失敗しました。保存せずに終了しますか（y / n）？")) {
                             isEnd = true;
                         }
                     }
@@ -78,8 +94,48 @@ public class ConsoleUI {
         }
     }
 
+    private int readInt(String prompt, int min, int max) {
+        while (true) {
+            String strNum = IO.readln(prompt);
+            try {
+                return InputParser.parseInt(strNum, min, max);
+            } catch (InvalidInputException e) {
+                IO.println(e.getMessage());
+            }
+        }
+    }
+
+    private LocalDate readDate(String prompt) {
+        while (true) {
+            String strDate = IO.readln(prompt);
+            try {
+                if (strDate == null || strDate.isBlank()) {
+                    return LocalDate.now();
+                } else {
+                    return InputParser.parseDate(strDate, Entry.DATE_FORMAT);
+                }
+            } catch (InvalidInputException e) {
+                IO.println(e.getMessage());
+            }
+        }
+    }
+
+    private boolean confirm(String prompt) {
+        while (true) {
+            String answer = IO.readln(prompt);
+            if (answer.equals("y")) {
+                return true;
+            } else if (answer.equals("n")) {
+                return false;
+            } else {
+                IO.println("y または n を入力してください");
+            }
+        }
+    }
+
     /**
-     *
+     * 保存データを読み込み、結果を表示する。
+     * 
      * @return 問題なく読み込めた、または初回起動なら true
      */
     private boolean loadData() {
@@ -109,15 +165,15 @@ public class ConsoleUI {
 
     private void registerEntry(boolean isIncome) {
         String category = selectCategory(isIncome ? Income.CATEGORIES : Expense.CATEGORIES);
-        LocalDate date = InputHelper.readDate("日付（yyyy/MM/dd、空なら今日） > ");
-        int amount = InputHelper.readInt("金額 > ", 1, Integer.MAX_VALUE);
+        LocalDate date = readDate("日付（yyyy/MM/dd、空なら今日） > ");
+        int amount = readInt("金額 > ", 1, Integer.MAX_VALUE);
         String memo = IO.readln("メモ > ");
         if (memo != null) {
             memo = memo.replace(",", "、"); // ","で入力されるとCSVが壊れるので"、"に置換する
         }
         Entry entry = isIncome ? new Income(date, amount, category, memo) : new Expense(date, amount, category, memo);
         if (ledger.getEntries().contains(entry)) {
-            if (!InputHelper.confirm(DUPLICATE_CONFIRM_MSG)) {
+            if (!confirm(DUPLICATE_CONFIRM_MSG)) {
                 return;
             }
         }
@@ -137,7 +193,7 @@ public class ConsoleUI {
                 IO.println();
             }
         }
-        int selectedNum = InputHelper.readInt("カテゴリ > ", 1, categories.size());
+        int selectedNum = readInt("カテゴリ > ", 1, categories.size());
         return categories.get(selectedNum - 1);
     }
 
