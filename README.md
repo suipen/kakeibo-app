@@ -77,3 +77,16 @@ kakeibo-app/
 | [util](src/kakeibo/util)       | 文字列を数値や日付に変換する、ui と service の共通部品 |
 
 起動するクラスは [Main.java](src/Main.java) です。
+
+## 設計
+
+パッケージの依存関係（矢印は「使う」向き）
+```mermaid
+flowchart LR
+    Main --> ui
+    ui --> service
+    ui --> model
+    ui --> util
+    service --> model
+    service --> util
+```
